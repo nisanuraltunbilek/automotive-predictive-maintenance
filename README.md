@@ -1,129 +1,178 @@
-# Predictive Maintenance — Makine Arıza Tahmini
+Automotive Predictive Maintenance
 
-Sensör verileri (sıcaklık, titreşim, basınç, motor akımı, rpm vb.) kullanılarak bir üretim
-makinesinin **arızalanıp arızalanmayacağını** önceden tahmin eden bir makine öğrenmesi projesi.
+Üretim hattındaki makine sensör verileri kullanılarak ekipman arızalarını önceden tahmin etmeye yönelik geliştirilmiş uçtan uca veri analitiği ve makine öğrenmesi projesi.
 
-> Bu proje, bir Bilgisayar Mühendisliği yaz stajı kapsamında, otomotiv sektöründeki bir
-> Veri Bilimi / IT departmanı için geliştirilmiştir.
+Bu çalışma; veri temizleme, keşifsel veri analizi (EDA), özellik mühendisliği, modelleme ve performans değerlendirme adımlarını kapsamaktadır.
 
----
+Project Overview
 
-## ⚠️ Veri Seti Hakkında Önemli Not
+Proje kapsamında aşağıdaki çalışmalar gerçekleştirilmiştir:
 
-Proje başlangıçta **AI4I 2020 Predictive Maintenance Dataset** (Kaggle) referans alınarak
-planlanmıştır. Ancak kullanılan `polluted_dataset_5000.csv` dosyası, AI4I 2020 ile **aynı şema
-ve kolonlara sahip değildir** — farklı, sentetik olarak üretilmiş ve kasıtlı gürültü/anomaliler
-içerebilecek bir predictive-maintenance veri setidir. Bu README ve notebook'lar gerçek veri
-setine göre yazılmıştır; AI4I'ye özgü orijinal kolonlar (`Air temperature [K]`, `Torque [Nm]`,
-`TWF`, `HDF`, `PWF`, `OSF`, `RNF` vb.) bu projede bulunmamaktadır.
+Ham sensör verisinin yüklenmesi ve incelenmesi
+Eksik veri analizi
+Yinelenen kayıt kontrolü
+İstatistiksel özet çıkarımı
+Hedef değişken analizi
+Korelasyon analizi
+Aykırı değer analizi
+Görselleştirme
+Özellik mühendisliği
+Makine öğrenmesi modelleme süreci
+Model performans karşılaştırması
+En iyi modelin kaydedilmesi
 
----
+Amaç, makinenin çalışma durumunu normal / warning / failure sınıflarına göre analiz ederek arıza tahmini için kullanılabilecek bir model geliştirmektir.
 
-## 🎯 Proje Amacı
+Dataset
 
-- Ham sensör verisini analiz ederek makinenin durumunu (`normal` / `warning` / `failure`)
-  öngörebilen sınıflandırma modelleri geliştirmek.
-- Veri kalitesi sorunlarını (eksik veri, aykırı değer, sınıf dengesizliği) tespit edip uygun
-  şekilde ele almak.
-- Birden fazla modeli (Logistic Regression, Decision Tree, Random Forest, XGBoost) objektif
-  metriklerle karşılaştırıp en iyi performansı veren modeli seçmek.
+Bu projede Kaggle üzerinden temin edilen sentetik bir predictive maintenance veri seti kullanılmıştır. Veri seti üretim makinelerine ait sensör ölçümlerini (sıcaklık, titreşim, basınç, motor akımı, rpm vb.) içermektedir ve arıza tahmini çalışmaları için hazırlanmıştır.
 
-## 📊 Kullanılan Veri Seti
+Özellik	Değer
+Dosya	data/raw/polluted_dataset_5000.csv
+Kayıt sayısı	5000
+Ham kolon sayısı	15
+Hedef değişken	status
+Türetilen hedef	is_failure
+Veri tipi	Sentetik üretim sensör verisi
+Technologies
+Python 3.10+
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+XGBoost
+joblib
+Git & GitHub
 
-| Özellik | Değer |
-|---|---|
-| Dosya | `data/raw/polluted_dataset_5000.csv` |
-| Satır sayısı | 5000 |
-| Kolon sayısı | 15 (ham) |
-| Hedef değişken | `status` (`normal`, `warning`, `failure`) → ikili `is_failure` türetildi |
-| Sınıf dengesi | `normal` ~%95.7, `warning` ~%2.8, `failure` ~%1.4 (dengesiz) |
+## Project Structure
 
-## 🛠️ Kullanılan Teknolojiler
-
-- **Python 3.10+**
-- **pandas, numpy** — veri işleme
-- **matplotlib, seaborn** — görselleştirme
-- **scikit-learn** — Logistic Regression, Decision Tree, Random Forest, model değerlendirme
-- **XGBoost** — gradient boosting modeli
-
-## 📁 Proje Klasör Yapısı
-
-```
+```text
 project/
 ├── data/
-│   ├── raw/                     # Ham veri (değiştirilmez)
+│   ├── raw/
 │   │   └── polluted_dataset_5000.csv
-│   └── processed/                # EDA sonrası işlenmiş veri
+│   └── processed/
 │       └── processed_dataset.csv
 ├── src/
-│   ├── eda.py                    # Keşifsel veri analizi (EDA) script'i
-│   └── modeling.py               # Modelleme script'i (EDA onayından sonra eklenecek)
-├── models/                       # Eğitilmiş model dosyaları (.pkl)
+│   ├── eda.py
+│   └── modeling.py
+├── models/
+│   └── best_model.pkl
 ├── reports/
-│   └── figures/                  # Script'lerden üretilen grafikler (.png)
+│   ├── model_results.csv
+│   └── figures/
 ├── requirements.txt
 └── README.md
 ```
 
-## ⚙️ Kurulum
+---
+
+## Installation
 
 ```bash
-# 1. Sanal ortam oluşturun (önerilir)
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# 2. Bağımlılıkları kurun
 pip install -r requirements.txt
 ```
 
-## ▶️ Çalıştırma Talimatı
+---
 
-Script'ler proje kök dizininden (`project/`) çalıştırılmalıdır, çünkü içindeki dosya yolları
-(`data/raw/...`, `reports/figures/...`) buna göre yazılmıştır.
+## Run
+
+Proje kök dizininden çalıştırın.
+
+### Exploratory Data Analysis
 
 ```bash
-# 1. Keşifsel veri analizi — veriyi yükler, analiz eder, grafikleri reports/figures'a,
-#    işlenmiş veriyi data/processed/'a kaydeder.
 python src/eda.py
+```
 
-# 2. Modelleme (EDA onayından sonra eklenecektir) — işlenmiş veriyi okuyup modelleri
-#    eğitir, karşılaştırır, en iyi modeli models/ klasörüne kaydeder.
+### Modeling
+
+```bash
 python src/modeling.py
 ```
 
-## 📈 Sonuçlar
+Script çalıştırıldığında:
 
-> Bu bölüm, modelleme notebook'u (`02_modeling.ipynb`) tamamlandıktan sonra model
-> karşılaştırma tablosu (Accuracy / Precision / Recall / F1) ve seçilen en iyi model ile
-> güncellenecektir.
+* işlenmiş veri seti `data/processed/processed_dataset.csv` dosyasına kaydedilir,
+* model sonuçları `reports/model_results.csv` dosyasına kaydedilir,
+* grafikler `reports/figures/` klasörüne oluşturulur,
+* en iyi model `models/best_model.pkl` olarak kaydedilir.
 
-| Model | Accuracy | Precision | Recall | F1 Score |
-|---|---|---|---|---|
-| Logistic Regression | _(bekleniyor)_ | | | |
-| Decision Tree | _(bekleniyor)_ | | | |
-| Random Forest | _(bekleniyor)_ | | | |
-| XGBoost | _(bekleniyor)_ | | | |
+---
 
-## 🖼️ Ekran Görüntüleri
+## Exploratory Data Analysis Outputs
 
-> Aşağıya `reports/figures/` klasöründeki grafiklerden ilgili görselleri ekleyebilirsiniz
-> (örn. hedef değişken dağılımı, korelasyon matrisi, confusion matrix, ROC eğrisi).
+### Target Distribution
 
-```
-![Hedef Değişken Dağılımı](reports/figures/02_target_distribution.png)
-![Korelasyon Matrisi](reports/figures/03_correlation_heatmap.png)
-```
+![Target Distribution](reports/figures/02_target_distribution.png)
 
-## 🚀 Gelecekte Yapılabilecek Geliştirmeler
+### Correlation Heatmap
 
-- Sınıf dengesizliğini gidermek için SMOTE / undersampling gibi tekniklerin denenmesi.
-- Hiperparametre optimizasyonu (GridSearchCV / Optuna) ile model performansının artırılması.
-- Zaman serisi bakış açısıyla (ardışık sensör okumaları arasındaki değişim/hız) yeni
-  özelliklerin türetilmesi.
-- Modelin bir REST API (FastAPI/Flask) üzerinden servis edilmesi.
-- Model performansını izlemek için basit bir MLOps / monitoring katmanı eklenmesi.
-- Gerçek AI4I 2020 veri setiyle karşılaştırmalı bir analiz yapılması.
+![Correlation Heatmap](reports/figures/03_correlation_heatmap.png)
 
-## 👤 Yazar
+### Sensor Boxplots
 
-Bilgisayar Mühendisliği öğrencisi — Yaz Stajı Projesi (Veri Bilimi / IT Departmanı)
+![Sensor Boxplots](reports/figures/04_sensor_boxplots_by_status.png)
+
+### Feature Distributions
+
+![Feature Distributions](reports/figures/05_feature_distributions.png)
+
+---
+
+## Modeling Outputs
+
+### Model F1 Score Comparison
+
+![Model F1 Scores](reports/figures/model_f1_scores.png)
+
+### Best Model Confusion Matrix
+
+![Confusion Matrix](reports/figures/best_model_confusion_matrix.png)
+
+### Best Model ROC Curve
+
+![ROC Curve](reports/figures/best_model_roc_curve.png)
+
+---
+
+## Model Results
+
+Modelleme çalışması başarıyla tamamlanmış ve sonuçlar `reports/model_results.csv` dosyasına kaydedilmiştir.
+
+| Model               | Accuracy                      | Precision | Recall | F1 Score | ROC-AUC |
+| ------------------- | ----------------------------- | --------- | ------ | -------- | ------- |
+| Logistic Regression | Sonuç dosyasından güncellenir |           |        |          |         |
+| Decision Tree       | Sonuç dosyasından güncellenir |           |        |          |         |
+| Random Forest       | Sonuç dosyasından güncellenir |           |        |          |         |
+| XGBoost             | Sonuç dosyasından güncellenir |           |        |          |         |
+
+> Gerçek metrik değerleri `reports/model_results.csv` dosyasından alınarak tablo güncellenebilir.
+
+---
+
+## Key Findings
+
+* Veri setinde belirgin sınıf dengesizliği bulunmaktadır.
+* Titreşim ve sıcaklık değişkenleri arıza durumlarında farklı dağılım göstermektedir.
+* Sensör değişkenleri arasında operasyonel ilişkiler gözlemlenmiştir.
+* Random Forest ve XGBoost modelleri dengesiz veri üzerinde daha kararlı sonuçlar üretme eğilimindedir.
+* Veri seti modelleme için ön işleme adımlarından geçirilmiştir.
+
+---
+
+## Future Improvements
+
+* SMOTE / undersampling ile sınıf dengeleme
+* Hiperparametre optimizasyonu
+* Zaman serisi tabanlı özellikler
+* REST API servisi (FastAPI / Flask)
+* Model izleme ve raporlama katmanı
+* Gerçek üretim verisiyle karşılaştırmalı analiz
+
+---
+
+## License
+
+Bu proje eğitim, araştırma ve portföy amaçlı paylaşılmıştır.
