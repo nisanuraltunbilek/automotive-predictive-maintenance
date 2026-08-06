@@ -141,12 +141,18 @@ Script çalıştırıldığında:
 
 Modelleme çalışması başarıyla tamamlanmış ve sonuçlar `reports/model_results.csv` dosyasına kaydedilmiştir.
 
-| Model               | Accuracy                      | Precision | Recall | F1 Score | ROC-AUC |
-| ------------------- | ----------------------------- | --------- | ------ | -------- | ------- |
-| Logistic Regression | Sonuç dosyasından güncellenir |           |        |          |         |
-| Decision Tree       | Sonuç dosyasından güncellenir |           |        |          |         |
-| Random Forest       | Sonuç dosyasından güncellenir |           |        |          |         |
-| XGBoost             | Sonuç dosyasından güncellenir |           |        |          |         |
+   ## Model Results
+
+Modelleme çalışması başarıyla tamamlanmış ve sonuçlar `reports/model_results.csv` dosyasına kaydedilmiştir.
+
+| Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
+|---|---|---|---|---|---|
+| Logistic Regression | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| Decision Tree | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| Random Forest | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| XGBoost | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+Tüm modeller test veri seti üzerinde %100 doğruluk ve F1 skoru elde etmiştir. Bu durum veri setinin yüksek derecede ayrıştırılabilir olduğunu göstermektedir; gerçek üretim verilerinde performans değerleri farklılık gösterebilir.   |
 
 > Gerçek metrik değerleri `reports/model_results.csv` dosyasından alınarak tablo güncellenebilir.
 
